@@ -244,6 +244,7 @@ h3{font:700 21px "Barlow Condensed",sans-serif;margin:18px 0 8px}
 <div class="toast" id="toast" hidden></div>
 
 <script>
+window.DRAFT_MODE = false;   // true only on draft.html: scores stay on the viewer's phone
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyAfKABh9gOtz_agUd9tF0GE8Cwe4O45jT0",
   authDomain: "round-robin-e9b45.firebaseapp.com",
@@ -456,7 +457,22 @@ let wasFrozen=frozen();
 setInterval(()=>{renderHeader();if(frozen()!==wasFrozen){wasFrozen=frozen();renderAll()}},30000);
 if(DEMO_FINAL)$("note").textContent="Preview of the end-of-night view: scores are shown as they'd look after the 11:00pm lock.";
 else if(ORGANISER)$("note").textContent="Organiser mode: you can change scores even after 11:00pm.";
+function localDb(){
+  const KEY="cs-draft-results";let data={};
+  try{data=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){data=null}
+  if(!data){const t=Date.now();data={M01:{w:"a",sa:2,sb:1},M02:{w:"b",sa:0,sb:2},M03:{w:"a",sa:2,sb:0},M04:{w:"a",sa:2,sb:1},M15:{w:"a"},M20:{w:"b",sa:9,sb:15},M29:{w:"tie",sa:1,sb:1},M33:{w:"a",sa:2,sb:1}};
+    for(const k in data)Object.assign(data[k],{by:"Sample",at:t})}
+  const subs=[],save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}},
+    fire=()=>subs.forEach(f=>f({docs:Object.keys(data).map(id=>({id,data:()=>data[id]})),metadata:{fromCache:false}}));
+  return {collection:()=>({doc:id=>({set:async v=>{data[id]=v;save();setTimeout(fire,0)},delete:async()=>{delete data[id];save();setTimeout(fire,0)}}),
+    onSnapshot:(o,f)=>{subs.push(f);setTimeout(fire,0);return()=>{}}})};
+}
 (()=>{
+  if(window.DRAFT_MODE){db=localDb();
+    $("note").innerHTML="<b>Draft for review.</b> Tap around and try entering scores: anything you enter here is only saved on your phone and doesn't affect the real tournament. A few sample results are filled in to show how it looks.";
+    db.collection("results").onSnapshot({},snap=>{const next={};for(const d of snap.docs){const v=clean(d.data());if(v&&MATCHES.some(m=>m.id===d.id))next[d.id]=v}
+      results=next;renderAll();if(cur&&!$("ov").hidden)$("dClear").hidden=!results[cur.id];setLive(true,"Draft")});
+    return}
   const cfg=window.FIREBASE_CONFIG||{};
   if(!window.firebase||!cfg.projectId){setLive(false,"Offline");$("note").textContent="Couldn't load the scoring service. Check your connection and reload.";return}
   try{firebase.initializeApp(cfg);db=firebase.firestore()}catch(e){setLive(false,"Offline");return}
