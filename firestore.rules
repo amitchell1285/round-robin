@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Anyone with the link can read and enter scores, but only for the 36
+    // real matches (M01..M36), and only in the expected shape.
+    match /results/{matchId} {
+      allow read: if true;
+      allow delete: if isMatch(matchId);
+      allow create, update: if isMatch(matchId) && validResult(request.resource.data);
+    }
+
+    // Everything else is locked.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isMatch(id) {
+      return id.matches('M(0[1-9]|[12][0-9]|3[0-6])');
+    }
+
+    function okScore(v) {
+      return v == null || (v is int && v >= 0 && v <= 999);
+    }
+
+    function validResult(d) {
+      return d.keys().hasOnly(['w', 'sa', 'sb', 'by', 'at'])
+        && d.w in ['a', 'b', 'tie']
+        && okScore(d.get('sa', null))
+        && okScore(d.get('sb', null))
+        && d.get('by', '') is string && d.get('by', '').size() <= 30
+        && d.get('at', 0) is int;
+    }
+  }
+}
