@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Club 337 Invitational</title>
 <meta name="theme-color" content="#0f3d24">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
@@ -13,10 +14,10 @@
    IDEA: the scoreboard is knitted into an ugly Christmas sweater
    PICTURE: evergreen header with a fair-isle knit band; the live scoreboard straight under it
    COLOUR and TYPE: evergreen, Christmas red, snow white, gold for the leader; Barlow Condensed scores, Barlow text, a festive script line
-   LAYOUT: header + tabs, then one column of cards: Scoreboard, My Team, Schedule, Rules */
-:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#0d1a13);--card:light-dark(#fff,#16261d);--ink:light-dark(#1b1a17,#f3efe6);--mute:light-dark(#6a655c,#a9b3a9);--line:light-dark(#e6dfd2,#26392d);--green:#0f3d24;--red:#b3202a;--gold:#e6b437;--win:light-dark(#1d7a46,#4fd08a);--loss:light-dark(#b3202a,#ff7f86);--tie:light-dark(#9a7a12,#f0cf5e)}
+   LAYOUT: header + tabs, then one column: Scoreboard table, Format of Each Game, Tournament Schedule (overall / my team) */
+:root{color-scheme:dark;--bg:#08130d;--card:#11221a;--card2:#0d1b14;--ink:#f3efe6;--mute:#a3b2a7;--line:#22392c;--green:#0f3d24;--red:#b3202a;--gold:#e6b437;--win:#4fd08a;--loss:#ff7f86;--tie:#f0cf5e}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;background:var(--bg) radial-gradient(light-dark(#e4ded2,#1d3326) 1.2px,transparent 1.6px) 0 0/22px 22px}
+body{margin:0;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;background:var(--bg) radial-gradient(#173024 1.2px,transparent 1.6px) 0 0/22px 22px}
 .wrap{max-width:760px;margin:0 auto;padding:0 14px}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -26,7 +27,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 </head>
 <body>
 <style>
-header{background:var(--green);color:#fff;padding-top:18px}
+header{background:linear-gradient(#0f3d24,#0b2e1b);color:#fff;padding-top:18px}
 .ev{font:700 clamp(19px,4.6vw,24px)/1.1 "Mountains of Christmas",cursive;color:#ffd9dc;margin:0}
 h1{margin:2px 0 0;font:700 clamp(34px,9vw,52px)/1 "Barlow Condensed",sans-serif;text-wrap:balance}
 .sub{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:8px 0 12px;font-size:15px;color:#d5e6da}
@@ -39,9 +40,9 @@ h1{margin:2px 0 0;font:700 clamp(34px,9vw,52px)/1 "Barlow Condensed",sans-serif;
 .knit{display:block;width:100%;height:34px;background:var(--red)}
 nav{display:flex;overflow-x:auto;background:var(--red);padding:0 8px}
 nav .in{display:flex;gap:2px;max-width:760px;margin:0 auto;width:100%}
-.tab{flex:1 1 auto;background:none;border:0;padding:10px 6px 11px;min-height:46px;font:700 clamp(16px,4.4vw,19px) "Barlow Condensed",sans-serif;color:#ffe3e5;border-radius:10px 10px 0 0}
+.tab{flex:1 1 0;background:none;border:0;padding:8px 6px 9px;min-height:50px;font:700 clamp(15px,4.2vw,19px)/1.05 "Barlow Condensed",sans-serif;text-wrap:balance;color:#ffe3e5;border-radius:10px 10px 0 0}
 .tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
-.note{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:light-dark(#fff3cf,#3a3216);font-size:15px}
+.note{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#3a3216;font-size:15px}
 .note:empty{display:none}
 </style>
 <header>
@@ -62,9 +63,8 @@ nav .in{display:flex;gap:2px;max-width:760px;margin:0 auto;width:100%}
   </svg>
   <nav role="tablist"><div class="in">
     <button class="tab" role="tab" data-v="scoreboard">Scoreboard</button>
-    <button class="tab" role="tab" data-v="team">My Team</button>
-    <button class="tab" role="tab" data-v="schedule">Schedule</button>
-    <button class="tab" role="tab" data-v="rules">Rules</button>
+    <button class="tab" role="tab" data-v="format">Format of Each Game</button>
+    <button class="tab" role="tab" data-v="schedule">Tournament Schedule</button>
   </div></nav>
 </header>
 <div class="wrap"><p class="note" id="note"></p></div>
@@ -79,20 +79,21 @@ h2{font:700 28px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 4px}
 .champ small{display:block;font-weight:700;font-size:14px}
 .champ b{display:block;font:700 30px/1.05 "Barlow Condensed",sans-serif}
 .champ span{font-size:15px}
-.board{display:flex;flex-direction:column;gap:8px}
-.row{display:grid;grid-template-columns:40px minmax(0,1fr) 62px;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:0 1px 0 var(--line);border:2px solid transparent}
-.row.lead{border-color:var(--gold)}
-.row.won{background:light-dark(#fff6da,#3a3216);border-color:var(--gold)}
-.rk{font:700 24px "Barlow Condensed",sans-serif;text-align:center;border-radius:10px;padding:2px 0}
-.lead .rk{background:var(--gold);color:#1b1a17}
-.nm{font-weight:700;font-size:17px;line-height:1.2}
-.st{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13.5px;color:var(--mute);margin-top:3px}
-.st b{color:var(--ink);font-weight:700}
-.st .w b{color:var(--win)}.st .l b{color:var(--loss)}.st .t b{color:var(--tie)}
-.out{font-size:12.5px;color:var(--loss);font-weight:600}
-.pts{text-align:right}
-.pts b{display:block;font:700 32px/1 "Barlow Condensed",sans-serif}
-.pts span{font-size:12px;color:var(--mute)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:14px;overflow:hidden;table-layout:fixed;box-shadow:0 0 0 1px var(--line)}
+.tbl col.rk{width:28px}.tbl col.n{width:clamp(34px,9.6vw,48px)}.tbl col.p{width:clamp(40px,11vw,56px)}
+.tbl th{font:700 11px/1.1 Barlow,sans-serif;color:var(--mute);padding:10px 2px;text-align:center;vertical-align:bottom;border-bottom:1px solid var(--line);background:var(--card2)}
+.tbl th.tm{text-align:left;padding-left:8px}
+.tbl td{padding:11px 2px;text-align:center;border-bottom:1px solid var(--line);font:600 18px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.rk{font-size:17px;color:var(--mute)}
+.tbl td.tm{text-align:left;padding-left:8px;font:700 15px/1.2 Barlow,sans-serif;overflow-wrap:anywhere}
+.tbl td.w{color:var(--win)}.tbl td.l{color:var(--loss)}.tbl td.t{color:var(--tie)}
+.tbl .pc{background:rgba(230,180,55,.12);font-size:22px;font-weight:700;color:#fff}
+.tbl th.pc{color:var(--gold);font-size:11px}
+.tbl td.mx{color:var(--mute)}
+.tbl tr.lead td{background:rgba(230,180,55,.10)}.tbl tr.lead td.rk{color:#1b1a17;background:var(--gold)}
+.tbl tr.won td{background:rgba(230,180,55,.28)}.tbl tr.won td.rk{color:#1b1a17;background:var(--gold)}
+.tbl tr.out td.tm{color:var(--mute)}
 .key{font-size:13px;color:var(--mute);margin-top:12px;line-height:1.6}
 </style>
 <main class="wrap">
@@ -102,8 +103,12 @@ h2{font:700 28px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 4px}
     <div><small id="champLbl">Club 337 Invitational Champions</small><b id="champName"></b><span id="champSub"></span></div>
   </div>
   <h2 id="sbTitle">Scoreboard</h2>
-  <p class="hint">Win 1 pt · Tie ½ · Loss 0. Each team plays 8 games. Max = points now + points still available.</p>
-  <div class="board" id="board"></div>
+  <p class="hint">Win 1 pt · Tie ½ · Loss 0. Each team plays 8 games. MAX PTS = points now + games still to play.</p>
+  <table class="tbl" aria-label="Standings">
+    <colgroup><col class="rk"><col><col class="n"><col class="n"><col class="n"><col class="p"><col class="n"><col class="n"></colgroup>
+    <thead><tr><th>#</th><th class="tm">TEAM</th><th>W</th><th>L</th><th>T</th><th class="pc">PTS</th><th>GMS TO PLAY</th><th>MAX PTS</th></tr></thead>
+    <tbody id="board"></tbody>
+  </table>
   <p class="key">Ties on points are split by head-to-head results (once those teams have all played each other), then by wins.</p>
 </section>
 
@@ -119,15 +124,10 @@ h3{font:700 21px "Barlow Condensed",sans-serif;margin:18px 0 8px}
 .it .when{font-size:13px;color:var(--mute);font-weight:600}
 .it .vs{font-weight:700}
 .chip{display:inline-block;font:700 12px Barlow,sans-serif;padding:2px 8px;border-radius:999px;color:#fff;margin-right:6px;vertical-align:1px}
-.go{font-weight:700;font-size:14px;color:var(--red);border:1.5px solid currentColor;border-radius:9px;padding:6px 10px;white-space:nowrap}
+.go{font-weight:700;font-size:14px;color:#ff9aa0;border:1.5px solid currentColor;border-radius:9px;padding:6px 10px;white-space:nowrap}
 .rs{font-weight:700;font-size:14px;white-space:nowrap}
 .empty{background:var(--card);border-radius:14px;padding:16px;text-align:center;color:var(--mute)}
 </style>
-<section id="v-team" hidden>
-  <h2>My Team</h2>
-  <select id="teamSel" aria-label="Choose your team"><option value="">Choose your team…</option></select>
-  <div id="teamOut"></div>
-</section>
 
 <style>
 .slot{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:stretch;margin-bottom:8px}
@@ -137,18 +137,33 @@ h3{font:700 21px "Barlow Condensed",sans-serif;margin:18px 0 8px}
 .ct small{display:block;color:var(--mute);font-weight:600;font-size:12px}
 .ct .w{font-weight:700}.ct .lo{color:var(--mute)}
 .ct em{font-style:normal;font-weight:700;float:right}
-.ct.done{background:light-dark(#eef6ef,#1b3123)}
+.ct.done{background:#173326}
 .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .ph span{color:var(--mute);font-size:14px}
+.ph h3{font-size:24px;margin:20px 0 4px}
+.tog{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px;margin:8px 0 14px}
+.tog button{min-height:48px;border:0;border-radius:10px;background:none;font:700 17px "Barlow Condensed",sans-serif;color:var(--mute)}
+.tog button[aria-pressed=true]{background:var(--red);color:#fff}
 @media(max-width:420px){.cts{grid-template-columns:minmax(0,1fr)}.slot{grid-template-columns:46px minmax(0,1fr)}}
 </style>
 <section id="v-schedule" hidden>
-  <div class="ph"><h2>Platform Tennis</h2><span>3:00–5:00pm · Courts 1 &amp; 2 · 15 min</span></div>
-  <p class="hint">Be at your court on time. Tap a match to enter its score.</p>
-  <div id="ptGrid"></div>
-  <div class="ph"><h2 style="margin-top:22px">Evening Games</h2><span>6:00–10:00pm · any order</span></div>
-  <p class="hint">Play these in whatever order you like. Every game must be finished and scored by 10:00pm.</p>
-  <div id="evList"></div>
+  <h2>Tournament Schedule</h2>
+  <div class="tog" role="group" aria-label="Which schedule">
+    <button type="button" data-s="all">Overall Schedule</button>
+    <button type="button" data-s="team">My Team's Schedule</button>
+  </div>
+  <div id="s-all">
+    <div class="ph"><h3>Platform Tennis</h3><span>3:30–5:15pm · Courts 1 &amp; 2 · 15 min</span></div>
+    <p class="hint">Every team plays 2 matches. Be at your court on time. Tap a match to enter its score.</p>
+    <div id="ptGrid"></div>
+    <div class="ph"><h3>Parlour Games</h3><span>6:00–11:00pm · any order</span></div>
+    <p class="hint">Each team plays 6 Parlour Games: one of each game, plus one game a second time against a different team. Play them in any order; everything must be scored by 11:00pm.</p>
+    <div id="evList"></div>
+  </div>
+  <div id="s-team" hidden>
+    <select id="teamSel" aria-label="Choose your team"><option value="">Choose your team…</option></select>
+    <div id="teamOut"></div>
+  </div>
 </section>
 
 <style>
@@ -159,9 +174,9 @@ h3{font:700 21px "Barlow Condensed",sans-serif;margin:18px 0 8px}
 .rule li{margin:3px 0}
 .rule .ent{margin:8px 0 0;font-size:14px;color:var(--mute)}
 </style>
-<section id="v-rules" hidden>
-  <h2>How Each Game Works</h2>
-  <p class="hint">Win 1 pt · Tie ½ · Loss 0. Enter the score as soon as your game ends. Scores lock at 10:00pm Saturday.</p>
+<section id="v-format" hidden>
+  <h2>Format of Each Game</h2>
+  <p class="hint">Win 1 pt · Tie ½ · Loss 0. Enter the score as soon as your game ends. Scores lock at 11:00pm Saturday.</p>
   <div id="rulesOut"></div>
 </section>
 </main>
@@ -231,20 +246,20 @@ window.FIREBASE_CONFIG = {
 <script>
 {
 // ---- event setup ----
-const EVENT_DAY=[2026,11,12];                       // Saturday 12 December 2026 (month is 0-based)
+const EVENT_DAY=[2026,11,12];                       // Saturday 12 December 2026 (month is 0-based); scores freeze at 11pm
 const at=(h,m)=>new Date(EVENT_DAY[0],EVENT_DAY[1],EVENT_DAY[2],h,m||0);
-const PT_START=at(15),PT_END=at(17),EVE_START=at(18),FREEZE=at(22);
+const PT_START=at(15,30),PT_END=at(17,15),EVE_START=at(18),FREEZE=at(23);
 const Q=new URLSearchParams(location.search);
-const ORGANISER=Q.has("organiser");                 // ?organiser lets the organiser fix scores after 10pm
+const ORGANISER=Q.has("organiser");                 // ?organiser lets the organiser fix scores after 11pm
 const DEMO_FINAL=Q.get("demo")==="final";           // ?demo=final previews the end-of-night view
 const now=()=>DEMO_FINAL?new Date(FREEZE.getTime()+60000):new Date();
 const frozen=()=>now()>=FREEZE;
 
 const TEAMS={"T1":["Laird","Zwad"],"T2":["Jake","Rope"],"T3":["Higgy","Petro"],"T4":["Gray","Carr"],"T5":["Mitch","Pinty"],"T6":["Johnson","Kaiser"],"T7":["Quinner","Chuck"],"T8":["Melito","Bocko"],"T9":["Tommy","Weatherall"]};
-const MATCHES=[["M01","Platform Tennis","T2","T5",0,1],["M02","Platform Tennis","T8","T9",0,2],["M03","Platform Tennis","T3","T7",1,1],["M04","Platform Tennis","T4","T6",1,2],["M05","Platform Tennis","T1","T9",2,1],["M06","Platform Tennis","T2","T8",2,2],["M07","Platform Tennis","T3","T4",3,1],["M08","Platform Tennis","T5","T7",3,2],["M09","Platform Tennis","T1","T2",4,1],["M10","Platform Tennis","T6","T9",4,2],["M11","Platform Tennis","T4","T7",5,1],["M12","Platform Tennis","T5","T8",5,2],["M13","Platform Tennis","T2","T9",6,1],["M14","Platform Tennis","T3","T6",6,2],["M15","Platform Tennis","T1","T5",7,1],["M16","Platform Tennis","T4","T8",7,2],["M17","Darts","T1","T3",-1,0],["M18","Darts","T2","T6",-1,0],["M19","Darts","T4","T9",-1,0],["M20","Darts","T7","T8",-1,0],["M21","Shuffleboard","T1","T7",-1,0],["M22","Shuffleboard","T2","T4",-1,0],["M23","Shuffleboard","T3","T8",-1,0],["M24","Shuffleboard","T5","T6",-1,0],["M25","Billiards","T1","T6",-1,0],["M26","Billiards","T2","T7",-1,0],["M27","Billiards","T3","T9",-1,0],["M28","Billiards","T4","T5",-1,0],["M29","Golf Simulator","T1","T8",-1,0],["M30","Golf Simulator","T2","T3",-1,0],["M31","Golf Simulator","T5","T9",-1,0],["M32","Golf Simulator","T6","T7",-1,0],["M33","Ping Pong","T1","T4",-1,0],["M34","Ping Pong","T3","T5",-1,0],["M35","Ping Pong","T6","T8",-1,0],["M36","Ping Pong","T7","T9",-1,0]].map(([id,sport,a,b,slot,court])=>({id,sport,a,b,slot,court}));
+const MATCHES=[["M01","Platform Tennis","T1","T2",0,1],["M02","Platform Tennis","T6","T8",0,2],["M03","Platform Tennis","T3","T5",1,1],["M04","Platform Tennis","T4","T7",2,1],["M05","Platform Tennis","T6","T9",3,1],["M06","Platform Tennis","T1","T3",4,1],["M07","Platform Tennis","T2","T8",5,1],["M08","Platform Tennis","T4","T9",6,1],["M09","Platform Tennis","T5","T7",6,2],["M10","Darts","T1","T7",-1,0],["M11","Darts","T2","T5",-1,0],["M12","Darts","T2","T9",-1,0],["M13","Darts","T3","T8",-1,0],["M14","Darts","T4","T6",-1,0],["M15","Darts","T4","T8",-1,0],["M16","Shuffleboard","T1","T5",-1,0],["M17","Shuffleboard","T1","T9",-1,0],["M18","Shuffleboard","T2","T4",-1,0],["M19","Shuffleboard","T3","T6",-1,0],["M20","Shuffleboard","T5","T8",-1,0],["M21","Shuffleboard","T7","T9",-1,0],["M22","Billiards","T1","T8",-1,0],["M23","Billiards","T2","T7",-1,0],["M24","Billiards","T3","T4",-1,0],["M25","Billiards","T5","T9",-1,0],["M26","Billiards","T6","T7",-1,0],["M27","Golf Simulator","T1","T4",-1,0],["M28","Golf Simulator","T2","T3",-1,0],["M29","Golf Simulator","T3","T7",-1,0],["M30","Golf Simulator","T5","T6",-1,0],["M31","Golf Simulator","T8","T9",-1,0],["M32","Ping Pong","T1","T6",-1,0],["M33","Ping Pong","T2","T6",-1,0],["M34","Ping Pong","T3","T9",-1,0],["M35","Ping Pong","T4","T5",-1,0],["M36","Ping Pong","T7","T8",-1,0]].map(([id,sport,a,b,slot,court])=>({id,sport,a,b,slot,court}));
 const SPORTS={
  "Platform Tennis":{c:"#1f5f99",unit:"Games",score:true,fmt:"2-game pro-set: first team to win 2 games wins the match.",
-   rules:["3:00–5:00pm on Court 1 and Court 2. Each match gets a 15-minute court time, so be at your court when your time starts.","Each team plays 3 or 4 matches. Your times and courts are on the Schedule and My Team tabs."],
+   rules:["3:30–5:15pm on Court 1 and Court 2. Each match gets a 15-minute court time, so be at your court when your time starts.","Every team plays 2 matches. Your times and courts are under Tournament Schedule."],
    ent:"Enter games won by each team (e.g. 2–1)."},
  "Darts":{c:"#7b2f8f",unit:"",score:false,fmt:"Around the Clock.",
    rules:["Hit the numbers 1 through 20 in order.","After 20, finish on the red bullseye. The first team to hit it wins."],
@@ -261,7 +276,7 @@ const SPORTS={
  "Ping Pong":{c:"#c2410c",unit:"Games",score:true,fmt:"Best 2 of 3 games, each to 21.",
    rules:["Each game is to 21, win by 2, with no cap.","First team to win 2 games wins the match."],
    ent:"Enter games won by each team (e.g. 2–1)."}};
-const EVENING=["Darts","Shuffleboard","Billiards","Golf Simulator","Ping Pong"];
+const PARLOUR=["Darts","Shuffleboard","Billiards","Golf Simulator","Ping Pong"];
 const tn=t=>TEAMS[t].join("/");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -299,8 +314,8 @@ function standings(){
 function renderHeader(){
   const played=Object.keys(results).length;$("barFill").style.width=(played/36*100)+"%";
   const t=now();let txt;
-  if(frozen())txt=`Final · scores locked at 10:00pm · ${played} of 36 played`;
-  else if(t<PT_START)txt=`Sat Dec 12 · Paddle 3–5pm · Evening games 6–10pm`;
+  if(frozen())txt=`Final · scores locked at 11:00pm · ${played} of 36 played`;
+  else if(t<PT_START)txt=`Sat Dec 12 · Paddle 3:30–5:15pm · Parlour Games 6–11pm`;
   else{const ms=FREEZE-t,h=Math.floor(ms/3600000),mi=Math.floor(ms%3600000/60000);txt=`${played} of 36 played · scores lock in ${h?h+"h ":""}${mi}m`}
   $("clock").textContent=txt;
 }
@@ -314,15 +329,12 @@ function renderBoard(){
   const top=rows[0].pts;
   $("board").innerHTML=rows.map(r=>{
     const isLead=r.rank===1&&played>0,out=!fin&&played>0&&r.max<top;
-    return `<div class="row${isLead?(fin?" won lead":" lead"):""}"><div class="rk">${r.eq?"=":""}${r.rank}</div>
-      <div><div class="nm">${esc(tn(r.t))}</div>
-      <div class="st"><span class="w">W <b>${r.w}</b></span><span class="l">L <b>${r.l}</b></span><span class="t">T <b>${r.ti}</b></span><span>Left <b>${r.left}</b></span><span>Pts avail <b>${r.left}</b></span><span>Max <b>${half(r.max)}</b></span></div>
-      ${out?`<div class="out">Can't catch the leader</div>`:""}</div>
-      <div class="pts"><b>${half(r.pts)}</b><span>pts</span></div></div>`}).join("");
+    const nm=esc(tn(r.t)).replace("/","/<wbr>");
+    return `<tr class="${isLead?(fin?"won":"lead"):""}${out?" out":""}"><td class="rk">${r.eq?"=":""}${r.rank}</td><td class="tm">${nm}</td><td class="w">${r.w}</td><td class="l">${r.l}</td><td class="t">${r.ti}</td><td class="pc">${half(r.pts)}</td><td>${r.left}</td><td class="mx">${half(r.max)}</td></tr>`}).join("");
 }
 function matchItem(m,t){
   const r=results[m.id],opp=m.a===t?m.b:m.a;
-  const when=m.slot>=0?`${slotTime(m.slot)} · Court ${m.court}`:"6:00–10:00pm · any order";
+  const when=m.slot>=0?`${slotTime(m.slot)} · Court ${m.court}`:"Parlour · 6:00–11:00pm";
   let right;
   if(!r)right=`<span class="go">${frozen()&&!ORGANISER?"Not played":"Enter score"}</span>`;
   else{const o=outcome(m,t),mine=m.a===t?r.sa:r.sb,their=m.a===t?r.sb:r.sa;
@@ -331,12 +343,12 @@ function matchItem(m,t){
 }
 function renderTeam(){
   const t=$("teamSel").value;
-  if(!t){$("teamOut").innerHTML=`<p class="hint" style="margin-top:12px">Pick your team to see the games you still need to play.</p>`;return}
+  if(!t){$("teamOut").innerHTML=`<p class="hint" style="margin-top:12px">Pick your team to see only your games: your paddle times and courts, and the Parlour Games you still need to play.</p>`;return}
   const s=standings().find(r=>r.t===t),mine=mineOf(t);
   const todo=mine.filter(m=>!results[m.id]).sort((x,y)=>(x.slot<0?99:x.slot)-(y.slot<0?99:y.slot));
   const done=mine.filter(m=>results[m.id]);
   $("teamOut").innerHTML=`<div class="sum"><div><b>${half(s.pts)}</b><span>Points</span></div><div><b>${s.w}-${s.l}-${s.ti}</b><span>W-L-T</span></div><div><b>${s.left}</b><span>Games left</span></div><div><b>${half(s.max)}</b><span>Max pts</span></div></div>
-  <h3>Games Required to be Played Before 10:00pm (${todo.length})</h3>
+  <h3>Games Required to be Played Before 11:00pm (${todo.length})</h3>
   <div class="list">${todo.length?todo.map(m=>matchItem(m,t)).join(""):`<div class="empty">All 8 games are scored. Nice work!</div>`}</div>
   ${done.length?`<h3>Completed (${done.length})</h3><div class="list">${done.map(m=>matchItem(m,t)).join("")}</div>`:""}`;
 }
@@ -345,19 +357,22 @@ function ctCell(m){
   return `<button class="ct${r?" done":""}" data-id="${m.id}"><small>Court ${m.court}${r?(r.w==="tie"?" · Tie":" · Final"):""}</small><span class="${cls("a")}">${esc(tn(m.a))}<em>${r&&r.sa!==null?r.sa:""}</em></span><br><span class="${cls("b")}">${esc(tn(m.b))}<em>${r&&r.sb!==null?r.sb:""}</em></span></button>`;
 }
 function renderSchedule(){
-  let h="";for(let s=0;s<8;s++){const ms=MATCHES.filter(m=>m.slot===s).sort((x,y)=>x.court-y.court);
+  let h="";for(let s=0;s<7;s++){const ms=MATCHES.filter(m=>m.slot===s).sort((x,y)=>x.court-y.court);
     h+=`<div class="slot"><div class="tm">${esc(slotTime(s).replace(/\s?[AP]M/i,""))}</div><div class="cts">${ms.map(ctCell).join("")}</div></div>`}
   $("ptGrid").innerHTML=h;
-  $("evList").innerHTML=EVENING.map(sp=>{const ms=MATCHES.filter(m=>m.sport===sp),d=ms.filter(m=>results[m.id]).length;
-    return `<h3>${chip(sp)} ${d}/4 played</h3><div class="cts">${ms.map(m=>ctCell(m).replace(/Court \d/,esc(sp))).join("")}</div>`}).join("");
+  $("evList").innerHTML=PARLOUR.map(sp=>{const ms=MATCHES.filter(m=>m.sport===sp),d=ms.filter(m=>results[m.id]).length;
+    return `<h3>${chip(sp)} ${d}/${ms.length} played</h3><div class="cts">${ms.map(m=>ctCell(m).replace(/Court \d/,esc(sp))).join("")}</div>`}).join("");
 }
 function renderRules(){
   $("rulesOut").innerHTML=Object.entries(SPORTS).map(([k,v])=>`<div class="rule" style="--c:${v.c}"><h3>${esc(k)}</h3><p class="fmt">${esc(v.fmt)}</p><ul>${v.rules.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="ent">Scoring on this site: ${esc(v.ent)}</p></div>`).join("");
 }
 function renderAll(){renderHeader();renderBoard();renderTeam();renderSchedule()}
+function setSched(v){store.set("cs-sched",v);document.querySelectorAll(".tog button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===v));$("s-all").hidden=v!=="all";$("s-team").hidden=v!=="team"}
+document.querySelectorAll(".tog button").forEach(b=>b.addEventListener("click",()=>setSched(b.dataset.s)));
+setSched(store.get("cs-sched")==="team"?"team":"all");
 
 // ---- tabs ----
-const VIEWS=["scoreboard","team","schedule","rules"];
+const VIEWS=["scoreboard","format","schedule"];
 function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"scoreboard";
   VIEWS.forEach(x=>$("v-"+x).hidden=x!==v);document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v))}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{history.replaceState(null,"","#"+b.dataset.v);show();scrollTo(0,0)}));
@@ -383,7 +398,7 @@ function validate(){
 function openMatch(id){
   cur=MATCHES.find(m=>m.id===id);const r=results[id],sp=SPORTS[cur.sport];
   $("dT").textContent=cur.sport;
-  $("dMeta").textContent=(cur.slot>=0?`${slotTime(cur.slot)} · Court ${cur.court} · `:"Evening game · ")+`${tn(cur.a)} v ${tn(cur.b)}`;
+  $("dMeta").textContent=(cur.slot>=0?`${slotTime(cur.slot)} · Court ${cur.court} · `:"Parlour Game · ")+`${tn(cur.a)} v ${tn(cur.b)}`;
   $("scoreF").hidden=!sp.score;
   $("lA").textContent=`${tn(cur.a)}: ${sp.unit}`;$("lB").textContent=`${tn(cur.b)}: ${sp.unit}`;
   $("wA").textContent=tn(cur.a)+" won";$("wB").textContent=tn(cur.b)+" won";
@@ -392,7 +407,7 @@ function openMatch(id){
   setPick(r?r.w:null);$("dWarn").textContent="";$("dClear").hidden=!r;
   $("dWho").textContent=r?`Last saved${r.by?" by "+r.by:""}${r.at?" at "+new Date(r.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):""}.`:"";
   const ok=canEdit();$("dSave").disabled=$("dClear").disabled=!ok;
-  if(!ok)$("dWarn").textContent=frozen()?"Scores are locked: the tournament ended at 10:00pm.":"Scoring isn't connected right now. Check your signal and reload.";
+  if(!ok)$("dWarn").textContent=frozen()?"Scores are locked: the tournament ended at 11:00pm.":"Scoring isn't connected right now. Check your signal and reload.";
   $("ov").hidden=false;if(ok&&sp.score&&matchMedia("(hover:hover)").matches)$("sA").focus();
 }
 const closeDlg=()=>{$("ov").hidden=true;cur=null};
@@ -424,8 +439,8 @@ const setLive=(on,t)=>{$("live").classList.toggle("on",on);$("liveTxt").textCont
 renderRules();show();renderAll();
 let wasFrozen=frozen();
 setInterval(()=>{renderHeader();if(frozen()!==wasFrozen){wasFrozen=frozen();renderAll()}},30000);
-if(DEMO_FINAL)$("note").textContent="Preview of the end-of-night view: scores are shown as they'd look after the 10:00pm lock.";
-else if(ORGANISER)$("note").textContent="Organiser mode: you can change scores even after 10:00pm.";
+if(DEMO_FINAL)$("note").textContent="Preview of the end-of-night view: scores are shown as they'd look after the 11:00pm lock.";
+else if(ORGANISER)$("note").textContent="Organiser mode: you can change scores even after 11:00pm.";
 (()=>{
   const cfg=window.FIREBASE_CONFIG||{};
   if(!window.firebase||!cfg.projectId){setLive(false,"Offline");$("note").textContent="Couldn't load the scoring service. Check your connection and reload.";return}
