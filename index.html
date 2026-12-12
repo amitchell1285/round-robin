@@ -63,7 +63,7 @@ nav .in{display:flex;gap:2px;max-width:760px;margin:0 auto;width:100%}
   </svg>
   <nav role="tablist"><div class="in">
     <button class="tab" role="tab" data-v="scoreboard">Live Scoreboard</button>
-    <button class="tab" role="tab" data-v="schedule">Tournament Schedule and Match Results</button>
+    <button class="tab" role="tab" data-v="schedule">Match Schedule</button>
     <button class="tab" role="tab" data-v="format">Format of Each Game</button>
   </div></nav>
 </header>
@@ -103,7 +103,7 @@ h2{font:700 28px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 4px}
     <div><small id="champLbl">Club 337 Christmas Games Champions</small><b id="champName"></b><span id="champSub"></span></div>
   </div>
   <h2 id="sbTitle">Live Scoreboard</h2>
-  <p class="hint">Win 1 pt · Tie ½ · Loss 0. Each team plays 8 games. MAX PTS = points now + games still to play.</p>
+  <p class="hint">Win 1 pt · Tie ½ · Loss 0. Every team has 8 games that count: 3 paddle + 5 Parlour. MAX PTS = points now + games still to play.</p>
   <table class="tbl" aria-label="Standings">
     <colgroup><col class="rk"><col><col class="n"><col class="n"><col class="n"><col class="p"><col class="n"><col class="n"></colgroup>
     <thead><tr><th>#</th><th class="tm">TEAM</th><th>W</th><th>L</th><th>T</th><th class="pc">PTS</th><th>GMS TO PLAY</th><th>MAX PTS</th></tr></thead>
@@ -150,6 +150,9 @@ h3{font:700 21px "Barlow Condensed",sans-serif;margin:18px 0 8px}
 .ct .ln em{font-style:normal;font-weight:700;font-size:16px}
 .bd{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:700 12px Barlow,sans-serif;flex:none;color:#08130d}
 .bd.W{background:var(--win)}.bd.L{background:var(--loss)}.bd.T{background:var(--tie)}.bd.N{border:1.5px dashed var(--line)}
+.bl{margin:0 0 14px;padding:10px 12px 10px 28px;background:var(--card2);border:1px solid rgba(230,180,55,.4);border-radius:12px;font-size:14px;color:var(--mute)}.bl li{margin:3px 0}.bl b{color:var(--ink)}
+.bn{display:block;margin-top:5px;font-size:12.5px;font-weight:700;color:var(--gold)}
+.ct.bon{box-shadow:0 0 0 1.5px rgba(230,180,55,.55)}
 .ct small b{font-weight:700}.ct small .tp{color:#ff9aa0}
 .tog{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:4px;margin:8px 0 14px}
 .tog button{min-height:48px;border:0;border-radius:10px;background:none;font:700 17px "Barlow Condensed",sans-serif;color:var(--mute)}
@@ -157,7 +160,7 @@ h3{font:700 21px "Barlow Condensed",sans-serif;margin:18px 0 8px}
 @media(max-width:420px){.cts{grid-template-columns:minmax(0,1fr)}.slot{grid-template-columns:46px minmax(0,1fr)}}
 </style>
 <section id="v-schedule" hidden>
-  <h2>Tournament Schedule and Match Results</h2>
+  <h2>Match Schedule</h2>
   <p class="hint">Results update live as soon as a score is entered. Tap any match to enter or fix its score.</p>
   <div class="tog" role="group" aria-label="Which schedule">
     <button type="button" data-s="all">Overall Schedule</button>
@@ -165,11 +168,12 @@ h3{font:700 21px "Barlow Condensed",sans-serif;margin:18px 0 8px}
   </div>
   <div id="s-all">
     <div class="ph"><h3>Platform Tennis</h3><span>3:30–5:15pm · Courts 1 &amp; 2 · 15 min each</span></div>
-    <p class="hint">Both courts are in use the whole time. Every team plays 3 matches (Tommy/Weatherall plays 4). 5:15–5:30 is buffer time in case games run over. Be at your court on time.</p>
+    <p class="hint">Both courts are in use the whole time. Every team plays 3 matches that count. <span id="ptBonus"></span> 5:15–5:30 is buffer time in case games run over. Be at your court on time.</p>
     <div id="ptGrid"></div>
     <h3 class="pg">Parlour Games</h3>
     <div class="pban"><b>Play anytime<br>6:00pm&nbsp;–&nbsp;11:00pm</b><span>in any order you like</span></div>
-    <p class="hint">Every team plays each Parlour Game once, except: Tommy/Weatherall skip Golf Simulator (they play a 4th paddle match), Gray/Carr skip Ping Pong and play Darts twice, and Jake/Rope skip Shuffleboard and play Billiards twice. Every game must be scored by 11:00pm.</p>
+    <p class="hint">Every team plays each Parlour Game once. With 9 teams, each game also has one <b style="color:var(--gold)">bonus match</b> so nobody is left without an opponent: it counts only for the team named on it. Every game must be scored by 11:00pm.</p>
+    <div id="plBonus"></div>
     <div id="evList"></div>
   </div>
   <div id="s-team" hidden>
@@ -269,26 +273,31 @@ const now=()=>DEMO_FINAL?new Date(FREEZE.getTime()+60000):new Date();
 const frozen=()=>now()>=FREEZE;
 
 const TEAMS={"T1":["Laird","Zwad"],"T2":["Jake","Rope"],"T3":["Higgy","Petro"],"T4":["Gray","Carr"],"T5":["Mitch","Pinty"],"T6":["Johnson","Kaiser"],"T7":["Quinner","Chuck"],"T8":["Melito","Bocko"],"T9":["Tommy","Weatherall"]};
-const MATCHES=[["M01","Platform Tennis","T1","T9",0,1],["M02","Platform Tennis","T3","T8",0,2],["M03","Platform Tennis","T2","T6",1,1],["M04","Platform Tennis","T4","T5",1,2],["M05","Platform Tennis","T1","T8",2,1],["M06","Platform Tennis","T7","T9",2,2],["M07","Platform Tennis","T2","T4",3,1],["M08","Platform Tennis","T5","T6",3,2],["M09","Platform Tennis","T1","T7",4,1],["M10","Platform Tennis","T3","T9",4,2],["M11","Platform Tennis","T2","T8",5,1],["M12","Platform Tennis","T4","T6",5,2],["M13","Platform Tennis","T3","T7",6,1],["M14","Platform Tennis","T5","T9",6,2],["M15","Darts","T1","T2",-1,0],["M16","Darts","T3","T6",-1,0],["M17","Darts","T4","T7",-1,0],["M18","Darts","T4","T9",-1,0],["M19","Darts","T5","T8",-1,0],["M20","Shuffleboard","T1","T5",-1,0],["M21","Shuffleboard","T3","T4",-1,0],["M22","Shuffleboard","T6","T9",-1,0],["M23","Shuffleboard","T7","T8",-1,0],["M24","Billiards","T1","T6",-1,0],["M25","Billiards","T2","T3",-1,0],["M26","Billiards","T2","T9",-1,0],["M27","Billiards","T4","T8",-1,0],["M28","Billiards","T5","T7",-1,0],["M29","Golf Simulator","T1","T4",-1,0],["M30","Golf Simulator","T2","T7",-1,0],["M31","Golf Simulator","T3","T5",-1,0],["M32","Golf Simulator","T6","T8",-1,0],["M33","Ping Pong","T1","T3",-1,0],["M34","Ping Pong","T2","T5",-1,0],["M35","Ping Pong","T6","T7",-1,0],["M36","Ping Pong","T8","T9",-1,0]].map(([id,sport,a,b,slot,court])=>({id,sport,a,b,slot,court}));
+const MATCHES=[["M01","Platform Tennis","T1","T5",0,1,""],["M02","Platform Tennis","T4","T7",0,2,""],["M03","Platform Tennis","T2","T6",1,1,""],["M04","Platform Tennis","T8","T9",1,2,""],["M05","Platform Tennis","T1","T3",2,1,""],["M06","Platform Tennis","T5","T7",2,2,""],["M07","Platform Tennis","T4","T8",3,1,""],["M08","Platform Tennis","T6","T9",3,2,""],["M09","Platform Tennis","T1","T2",4,1,""],["M10","Platform Tennis","T3","T5",4,2,""],["M11","Platform Tennis","T4","T6",5,1,""],["M12","Platform Tennis","T7","T9",5,2,""],["M13","Platform Tennis","T2","T5",6,1,"a"],["M14","Platform Tennis","T3","T8",6,2,""],["M15","Darts","T1","T9",-1,0,""],["M16","Darts","T2","T4",-1,0,"b"],["M17","Darts","T2","T8",-1,0,""],["M18","Darts","T3","T7",-1,0,""],["M19","Darts","T5","T6",-1,0,""],["M20","Shuffleboard","T1","T8",-1,0,""],["M21","Shuffleboard","T2","T3",-1,0,""],["M22","Shuffleboard","T3","T9",-1,0,"b"],["M23","Shuffleboard","T4","T5",-1,0,""],["M24","Shuffleboard","T6","T7",-1,0,""],["M25","Billiards","T1","T6",-1,0,""],["M26","Billiards","T2","T9",-1,0,""],["M27","Billiards","T3","T4",-1,0,""],["M28","Billiards","T5","T9",-1,0,"a"],["M29","Billiards","T7","T8",-1,0,""],["M30","Golf Simulator","T1","T3",-1,0,"b"],["M31","Golf Simulator","T1","T7",-1,0,""],["M32","Golf Simulator","T2","T4",-1,0,""],["M33","Golf Simulator","T5","T9",-1,0,""],["M34","Golf Simulator","T6","T8",-1,0,""],["M35","Ping Pong","T1","T4",-1,0,""],["M36","Ping Pong","T2","T7",-1,0,""],["M37","Ping Pong","T3","T6",-1,0,""],["M38","Ping Pong","T4","T9",-1,0,"b"],["M39","Ping Pong","T5","T8",-1,0,""]].map(([id,sport,a,b,slot,court,only])=>({id,sport,a,b,slot,court,only}));
+const NM=MATCHES.length;
+// a bonus match (only = "a" or "b") counts for that team only; the other team is helping balance the 9-team draw
+const counts=(m,t)=>!m.only||(m.only==="a"?m.a:m.b)===t;
+const helper=m=>m.only?(m.only==="a"?m.b:m.a):null;
+const counted=m=>m.only?(m.only==="a"?m.a:m.b):null;
 const SPORTS={
  "Platform Tennis":{c:"#1f5f99",unit:"Games",score:true,fmt:"2-game pro-set: first team to win 2 games wins the match.",
-   rules:["3:30–5:15pm on Court 1 and Court 2, with both courts in use the whole time. Each match gets a 15-minute court time, so be at your court when your time starts.","Every team plays 3 matches (Tommy/Weatherall play 4). 5:15–5:30 is buffer time if games run over.","Your times and courts are under Tournament Schedule and Match Results."],
+   rules:["3:30–5:15pm on Court 1 and Court 2, with both courts in use the whole time. Each match gets a 15-minute court time, so be at your court when your time starts.","Every team plays 3 paddle matches that count. One team also plays a bonus match (marked on the schedule). 5:15–5:30 is buffer time if games run over.","Your times and courts are under Match Schedule."],
    ent:"Enter games won by each team (e.g. 2–1)."},
- "Darts":{c:"#7b2f8f",unit:"",score:false,fmt:"Around the Clock.",
-   rules:["Hit the numbers 1 through 20 in order.","After 20, finish on the red bullseye. The first team to hit it wins."],
-   ent:"Just pick the winning team."},
- "Shuffleboard":{c:"#9a4f12",unit:"Points",score:true,fmt:"Knock Off, first to 15 points.",
+ "Darts":{c:"#7b2f8f",unit:"Legs won",score:true,fmt:"Most points, best 2 of 3 legs.",
+   rules:["Each leg: your team throws all of its darts and adds up the total points.","Then the other team throws all of its darts and adds up its total.","Most points wins the leg.","First team to win 2 legs wins the match."],
+   ent:"Enter legs won by each team (e.g. 2–1)."},
+ "Shuffleboard":{c:"#9a4f12",unit:"Points",score:true,fmt:"Knock Off, first to 11 points.",
    rules:["Each team gets 4 pucks. Rock-paper-scissors decides who gets the hammer (last shot).","Any puck short of the foul line is cleared off the table.","Only one team scores each round, on a net basis.","Zone 1 = 1 point, Zone 2 = 2 points, Zone 3 = 3 points, Hanger = 4 points (hanging slightly over the far back edge without falling off)."],
    ent:"Enter each team's final points."},
  "Billiards":{c:"#0f6b4a",unit:"",score:false,fmt:"Standard pool.",
    rules:["Rock-paper-scissors decides who breaks.","Call every shot. A shot not made cleanly as called counts as a scratch: the other team gets ball in hand.","Any scratch gives the other team ball in hand.","Scratch (sewer) on the 8-ball and the other team wins."],
    ent:"Just pick the winning team."},
- "Golf Simulator":{c:"#4a6b12",unit:"Holes won",score:true,fmt:"3-hole alternate-shot match play.",
-   rules:["Partners take turns hitting the same ball.","Each hole goes to the team with the lower score. Halved holes count for neither team.","The team that wins more holes wins. If the match is level after 3 holes, it's halved and counts as a tie (½ point each)."],
-   ent:"Enter holes won by each team."},
- "Ping Pong":{c:"#c2410c",unit:"Games",score:true,fmt:"Best 2 of 3 games, each to 21.",
-   rules:["Each game is to 21, win by 2, with no cap.","First team to win 2 games wins the match."],
-   ent:"Enter games won by each team (e.g. 2–1)."}};
+ "Golf Simulator":{c:"#4a6b12",unit:"",score:false,fmt:"Closest to the pin: one Par 3 hole.",
+   rules:["One Par 3 hole only.","You and your partner each hit one tee shot.","Your team's closest ball is compared with the other team's closest ball. Closest to the pin wins the point."],
+   ent:"Just pick the winning team."},
+ "Ping Pong":{c:"#c2410c",unit:"Points",score:true,fmt:"One game to 21 points.",
+   rules:["A single game to 21 points.","Win by 2, with no cap."],
+   ent:"Enter each team's points (e.g. 21–17)."}};
 const PARLOUR=["Darts","Shuffleboard","Billiards","Golf Simulator","Ping Pong"];
 const tn=t=>TEAMS[t].join("/");
 const $=id=>document.getElementById(id);
@@ -310,13 +319,13 @@ const outcome=(m,t)=>{const r=results[m.id];if(!r)return"";if(r.w==="tie")return
 function standings(){
   const s={};for(const t in TEAMS)s[t]={t,pts:0,w:0,l:0,ti:0,left:0};
   for(const m of MATCHES){const r=results[m.id];
-    if(!r){s[m.a].left++;s[m.b].left++;continue}
-    if(r.w==="tie"){for(const x of[m.a,m.b]){s[x].ti++;s[x].pts+=.5}}
-    else{const W=r.w==="a"?m.a:m.b,L=r.w==="a"?m.b:m.a;s[W].w++;s[W].pts++;s[L].l++}}
+    for(const x of[m.a,m.b]){if(!counts(m,x))continue;
+      if(!r){s[x].left++;continue}
+      const o=outcome(m,x);if(o==="T"){s[x].ti++;s[x].pts+=.5}else if(o==="W"){s[x].w++;s[x].pts++}else s[x].l++}}
   const rows=Object.values(s);rows.forEach(r=>r.max=r.pts+r.left);
   const byPts={};rows.forEach(r=>(byPts[r.pts]??=[]).push(r));
   const allPlayed=g=>MATCHES.every(m=>!(g.has(m.a)&&g.has(m.b))||results[m.id]);
-  const h2h=(t,g)=>{let p=0;for(const m of MATCHES){const r=results[m.id];if(!r)continue;const o=m.a===t?m.b:m.b===t?m.a:null;if(!o||!g.has(o))continue;if(r.w==="tie")p+=.5;else if((r.w==="a")===(m.a===t))p++}return p};
+  const h2h=(t,g)=>{let p=0;for(const m of MATCHES){const r=results[m.id];if(!r)continue;const o=m.a===t?m.b:m.b===t?m.a:null;if(!o||!g.has(o)||!counts(m,t))continue;if(r.w==="tie")p+=.5;else if((r.w==="a")===(m.a===t))p++}return p};
   rows.forEach(r=>{const g=new Set(byPts[r.pts].map(x=>x.t));r.h=g.size>1&&allPlayed(g)?h2h(r.t,g):0});
   rows.sort((x,y)=>y.pts-x.pts||y.h-x.h||y.w-x.w||tn(x.t).localeCompare(tn(y.t)));
   rows.forEach((r,i)=>{const p=rows[i-1];r.rank=p&&p.pts===r.pts&&p.h===r.h&&p.w===r.w?p.rank:i+1});
@@ -325,11 +334,11 @@ function standings(){
 }
 
 function renderHeader(){
-  const played=Object.keys(results).length;$("barFill").style.width=(played/36*100)+"%";
+  const played=Object.keys(results).length;$("barFill").style.width=(played/NM*100)+"%";
   const t=now();let txt;
-  if(frozen())txt=`Final · scores locked at 11:00pm · ${played} of 36 played`;
+  if(frozen())txt=`Final · scores locked at 11:00pm · ${played} of ${NM} played`;
   else if(t<PT_START)txt=`Sat Dec 12 · Paddle 3:30–5:15pm · Parlour Games 6–11pm`;
-  else{const ms=FREEZE-t,h=Math.floor(ms/3600000),mi=Math.floor(ms%3600000/60000);txt=`${played} of 36 played · scores lock in ${h?h+"h ":""}${mi}m`}
+  else{const ms=FREEZE-t,h=Math.floor(ms/3600000),mi=Math.floor(ms%3600000/60000);txt=`${played} of ${NM} played · scores lock in ${h?h+"h ":""}${mi}m`}
   $("clock").textContent=txt;
 }
 function renderBoard(){
@@ -347,12 +356,13 @@ function renderBoard(){
 }
 function matchItem(m,t){
   const r=results[m.id],opp=m.a===t?m.b:m.a;
-  const when=m.slot>=0?`${slotTime(m.slot)} · Court ${m.court}`:"Parlour · 6:00–11:00pm";
+  const when=m.slot>=0?`${slotTime(m.slot)} · Court ${m.court}`:"Parlour · 6–11pm";
   let right;
   if(!r)right=`<span class="go">${frozen()&&!ORGANISER?"Not played":"Enter score"}</span>`;
   else{const o=outcome(m,t),mine=m.a===t?r.sa:r.sb,their=m.a===t?r.sb:r.sa;
     right=`<span class="rs" style="color:var(--${o==="W"?"win":o==="L"?"loss":"tie"})">${{W:"Won",L:"Lost",T:"Tie"}[o]}${mine!==null&&their!==null?" "+mine+"–"+their:""}</span>`}
-  return `<button class="it" data-id="${m.id}"><span><span class="when">${chip(m.sport)}${esc(when)}</span><br><span class="vs">v ${esc(tn(opp))}</span></span>${right}</button>`;
+  const bn=helper(m)===t?`<br><span class="bn">Bonus match: doesn't count for your team (it counts for ${esc(tn(opp))})</span>`:"";
+  return `<button class="it" data-id="${m.id}"><span><span class="when">${chip(m.sport)}${esc(when)}</span><br><span class="vs">v ${esc(tn(opp))}</span>${bn}</span>${right}</button>`;
 }
 function renderTeam(){
   const t=$("teamSel").value;
@@ -362,7 +372,7 @@ function renderTeam(){
   const done=mine.filter(m=>results[m.id]);
   $("teamOut").innerHTML=`<div class="sum"><div><b>${half(s.pts)}</b><span>Points</span></div><div><b>${s.w}-${s.l}-${s.ti}</b><span>W-L-T</span></div><div><b>${s.left}</b><span>Games left</span></div><div><b>${half(s.max)}</b><span>Max pts</span></div></div>
   <h3>Games Required to be Played Before 11:00pm (${todo.length})</h3>
-  <div class="list">${todo.length?todo.map(m=>matchItem(m,t)).join(""):`<div class="empty">All 8 games are scored. Nice work!</div>`}</div>
+  <div class="list">${todo.length?todo.map(m=>matchItem(m,t)).join(""):`<div class="empty">All your games are scored. Nice work!</div>`}</div>
   ${done.length?`<h3>Completed (${done.length})</h3><div class="list">${done.map(m=>matchItem(m,t)).join("")}</div>`:""}`;
 }
 function ctCell(m,label){
@@ -370,9 +380,14 @@ function ctCell(m,label){
   const res=s=>!r?"N":r.w==="tie"?"T":r.w===s?"W":"L";
   const line=(s,t,sc)=>{const o=res(s);return `<div class="ln"><span class="bd ${o}">${o==="N"?"":o}</span><span class="n${o==="W"?" w":o==="L"?" lo":""}">${esc(tn(t))}</span><em>${r&&sc!==null?sc:""}</em></div>`};
   const status=!r?`<span class="tp">To play · tap to score</span>`:r.w==="tie"?"<b>Tie</b>":"<b>Final</b>";
-  return `<button class="ct${r?" done":""}" data-id="${m.id}"><small>${esc(label||"Court "+m.court)} · ${status}</small>${line("a",m.a,r?r.sa:null)}${line("b",m.b,r?r.sb:null)}</button>`;
+  const bn=m.only?`<span class="bn">Bonus match · counts for ${esc(tn(counted(m)))} only</span>`:"";
+  return `<button class="ct${r?" done":""}${m.only?" bon":""}" data-id="${m.id}"><small>${esc(label||"Court "+m.court)} · ${status}</small>${line("a",m.a,r?r.sa:null)}${line("b",m.b,r?r.sb:null)}${bn}</button>`;
 }
+function bonusList(list){return `<ul class="bl">${list.map(m=>`<li><b>${esc(m.sport)}:</b> ${esc(tn(m.a))} v ${esc(tn(m.b))}, counts for <b>${esc(tn(counted(m)))}</b> only</li>`).join("")}</ul>`}
 function renderSchedule(){
+  const pb=MATCHES.find(m=>m.only&&m.slot>=0);
+  $("ptBonus").textContent=pb?`One bonus match: ${tn(pb.a)} v ${tn(pb.b)} at ${slotTime(pb.slot)} counts for ${tn(counted(pb))} only.`:"";
+  $("plBonus").innerHTML=bonusList(MATCHES.filter(m=>m.only&&m.slot<0));
   let h="";for(let s=0;s<7;s++){const ms=MATCHES.filter(m=>m.slot===s).sort((x,y)=>x.court-y.court);
     h+=`<div class="slot"><div class="tm">${esc(slotTime(s).replace(/\s?[AP]M/i,""))}</div><div class="cts">${ms.map(m=>ctCell(m)).join("")}</div></div>`}
   $("ptGrid").innerHTML=h;
@@ -405,9 +420,9 @@ function validate(){
   const sp=cur.sport,a=$("sA").value,b=$("sB").value;let w="";
   if(SPORTS[sp].score&&a!==""&&b!==""){const hi=Math.max(+a,+b);
     if(sp==="Platform Tennis"&&hi!==2&&+a!==+b)w="In a 2-game pro-set the winner has 2 games.";
-    if(sp==="Ping Pong"&&hi!==2&&+a!==+b)w="Enter games won: the winner has 2 (e.g. 2–1).";
-    if(sp==="Shuffleboard"&&hi<15)w="Knock Off is played to 15 points.";
-    if(sp==="Golf Simulator"&&+a+ +b>3)w="Only 3 holes are played.";
+    if(sp==="Ping Pong"&&(hi<21||Math.abs(a-b)<2||(hi>21&&Math.abs(a-b)!==2)))w="Check the score: the game ends at 21, or at a 2-point lead after 20–20.";
+    if(sp==="Shuffleboard"&&hi<11)w="Knock Off is played to 11 points.";
+    if(sp==="Darts"&&hi!==2&&+a!==+b)w="Best of 3 legs: the winner has 2 legs.";
     if(pick&&pick!=="tie"&&+a!==+b&&(pick==="a")!==(+a>+b))w="The result doesn't match the score."}
   $("dWarn").textContent=w;
 }
@@ -418,7 +433,7 @@ function openMatch(id){
   $("scoreF").hidden=!sp.score;
   $("lA").textContent=`${tn(cur.a)}: ${sp.unit}`;$("lB").textContent=`${tn(cur.b)}: ${sp.unit}`;
   $("wA").textContent=tn(cur.a)+" won";$("wB").textContent=tn(cur.b)+" won";
-  $("dRule").textContent=sp.fmt+" "+sp.ent;
+  $("dRule").textContent=sp.fmt+" "+sp.ent+(cur.only?` Bonus match: the result counts for ${tn(counted(cur))} only.`:"");
   $("sA").value=r&&r.sa!==null?r.sa:"";$("sB").value=r&&r.sb!==null?r.sb:"";$("sName").value=store.get("cs-name")||"";
   setPick(r?r.w:null);$("dWarn").textContent="";$("dClear").hidden=!r;
   $("dWho").textContent=r?`Last saved${r.by?" by "+r.by:""}${r.at?" at "+new Date(r.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):""}.`:"";
@@ -458,7 +473,7 @@ setInterval(()=>{renderHeader();if(frozen()!==wasFrozen){wasFrozen=frozen();rend
 if(DEMO_FINAL)$("note").textContent="Preview of the end-of-night view: scores are shown as they'd look after the 11:00pm lock.";
 else if(ORGANISER)$("note").textContent="Organiser mode: you can change scores even after 11:00pm.";
 function localDb(){
-  const KEY="cs-draft-results";let data={};
+  const KEY="cs-draft-v2";let data={};
   try{data=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){data=null}
   if(!data){const t=Date.now();data={M01:{w:"a",sa:2,sb:1},M02:{w:"b",sa:0,sb:2},M03:{w:"a",sa:2,sb:0},M04:{w:"a",sa:2,sb:1},M15:{w:"a"},M20:{w:"b",sa:9,sb:15},M29:{w:"tie",sa:1,sb:1},M33:{w:"a",sa:2,sb:1}};
     for(const k in data)Object.assign(data[k],{by:"Sample",at:t})}
